@@ -6,7 +6,7 @@
  * (see .env.example and docs/ARCHITECTURE.md).
  */
 interface ImportMetaEnv {
-  /** Google Form id for newsletter signup (falls back to Netlify Forms if unset). */
+  /** Google Form id for newsletter signup (primary; Netlify Forms is the fallback). */
   readonly VITE_GOOGLE_FORM_ID?: string
   /** Google Form email field entry id (required when using Google Form). */
   readonly VITE_GOOGLE_FORM_EMAIL_ENTRY?: string

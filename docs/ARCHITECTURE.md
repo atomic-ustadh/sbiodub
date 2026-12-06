@@ -46,7 +46,7 @@ LCA, Abuja is a Vite + React + TypeScript single-page app deployed on Netlify.
 │  ├─ lib/                  # Client/domain helpers (content loaders, Neon, Paystack, involvement)
 │  └─ pages/                # Route-level page components
 ├─ netlify/
-│  ├─ functions/            # Serverless endpoints (Paystack verify/webhook)
+│  ├─ functions/            # Serverless endpoints (Paystack verify/webhook, newsletter)
 │  └─ lib/                  # Server-only helpers (Clerk verify, HTTP, Paystack, donations)
 ├─ db/schema.sql            # Neon/Postgres schema, grants, RLS policies
 ├─ public/                  # Static files served as-is; CMS media under public/media
@@ -133,11 +133,22 @@ LCA, Abuja is a Vite + React + TypeScript single-page app deployed on Netlify.
 or `DATABASE_URL` to the client (no `VITE_` prefix). Donation rows are
 inserted/updated server-side only.
 
+## Newsletter
+
+1. **Primary (`/api/subscribe` → `netlify/functions/subscribe.ts`):** posts the
+   email to Google Forms server-side with the public form/entry ids supplied by
+   the client, then checks Google’s confirmation page. This avoids the browser’s
+   opaque `no-cors` response.
+2. **Fallback (`/__forms.html`):** if Google is not configured or the function
+   returns an error, `SubscribeForm` posts to the static Netlify Forms skeleton in
+   `public/__forms.html` with `form-name=newsletter`.
+
 ## Deployment and environment
 
 - **Netlify (`netlify.toml`):** `npm run build` → `dist/`, functions in
-  `netlify/functions` (esbuild). Rewrites `/api/paystack/verify` and
-  `/api/paystack/webhook` to functions; SPA fallback `/* → /index.html`.
+  `netlify/functions` (esbuild). Rewrites `/api/paystack/verify`,
+  `/api/paystack/webhook`, and `/api/subscribe` to functions; SPA fallback
+  `/* → /_spa.html`.
 - **Build:** `npm run build` runs `typecheck` (app + functions) before `vite build`.
 - **Environment variables:** See `.env.example` for the authoritative list and
   scopes. `VITE_*` values are inlined at build time (require rebuild/redeploy);

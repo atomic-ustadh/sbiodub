@@ -33,15 +33,10 @@
   </head>
   <body>
     <!--
-      Hidden Netlify Forms registration form. Detected at build time so Netlify
-      accepts submissions from the client-rendered SubscribeForm (posts to "/"
-      with form-name "newsletter"). Kept in static HTML because SPA forms aren't
-      present in the built HTML.
+      The Netlify Forms skeleton lives in public/__forms.html so it survives
+      prerendering. SubscribeForm posts there as a fallback when Google Forms
+      is unavailable.
     -->
-    <form name="newsletter" data-netlify="true" netlify-honeypot="bot-field" hidden>
-      <input type="email" name="email" />
-      <input name="bot-field" />
-    </form>
     <!-- React SPA mounts here (bootstrap: src/main.tsx, routes: src/App.tsx). -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

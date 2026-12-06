@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Newsletter</title>
+  </head>
+  <body>
+    <!--
+      Static Netlify Forms skeleton. Netlify detects this at deploy time so the
+      client-rendered SubscribeForm can submit to /__forms.html as a fallback
+      when Google Forms is unavailable. This file is copied from public/ and is
+      not overwritten by the prerender step.
+    -->
+    <form
+      name="newsletter"
+      action="/__forms.html"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="newsletter" />
+      <input type="email" name="email" />
+      <input name="bot-field" />
+    </form>
+  </body>
+</html>

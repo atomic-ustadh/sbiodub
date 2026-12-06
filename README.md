@@ -32,8 +32,9 @@ Paystack payments.
   pages, Donate and About content live in `src/content/` and are edited through
   [Pages CMS](https://pagescms.org) via `.pages.yml`. Saving commits to GitHub and
   triggers a Netlify rebuild.
-- **Newsletter** — `SubscribeForm` posts to a Google Form when configured, and
-  falls back to Netlify Forms (the hidden form in `index.html`).
+- **Newsletter** — `SubscribeForm` submits to Google Forms through
+  `/api/subscribe` when configured, and falls back to Netlify Forms via the
+  static `public/__forms.html` skeleton.
 - **Online donations (Paystack)** — `/donate` supports card, bank transfer and
   USSD through Paystack Inline for signed-in and anonymous donors. Transactions
   are verified server-side by Netlify Functions and written to Neon.
@@ -136,7 +137,7 @@ bundle; everything else must stay server-only.
 | `VITE_CLERK_PUBLISHABLE_KEY` | Client | Yes | Clerk publishable key (`pk_test_...` / `pk_live_...`) |
 | `VITE_NEON_DATA_API_URL` | Client | Yes | Neon Data API base ending in `/rest/v1` |
 | `VITE_PAYSTACK_PUBLIC_KEY` | Client | For online donations | Paystack public key (`pk_test_...` / `pk_live_...`) |
-| `VITE_GOOGLE_FORM_ID` | Client | Optional | Google Form id for the newsletter |
+| `VITE_GOOGLE_FORM_ID` | Client | Optional | Google Form id for the newsletter primary backend |
 | `VITE_GOOGLE_FORM_EMAIL_ENTRY` | Client | Optional | Google Form email entry id (required if the form id is set) |
 | `PAYSTACK_SECRET_KEY` | Function | For online donations | Paystack secret key; also validates webhook signatures |
 | `CLERK_SECRET_KEY` | Function | For signed-in donations | Verifies the caller's Clerk session token |
@@ -237,8 +238,11 @@ Paystack    -> POST /api/paystack/webhook  (charge.success, HMAC-verified)
 2. Add the environment variables above (Netlify env for production, `.env` locally).
 3. In Paystack, set the webhook URL to
    `https://<your-site>/api/paystack/webhook` and subscribe to `charge.success`.
-4. Redeploy so the Inline public key is baked into the bundle.
-5. Test with Paystack test keys/cards and confirm:
+4. For the newsletter, enable **Forms → Form detection** in Netlify so the
+   `public/__forms.html` fallback is registered on the next deploy. Google Forms
+   is used first when both `VITE_GOOGLE_FORM_*` variables are set.
+5. Redeploy so the Inline public key and newsletter configuration are baked into the bundle.
+6. Test with Paystack test keys/cards and confirm:
    - signed-in payments appear in `/history`,
    - the webhook records payments even if the tab closes,
    - duplicate webhook deliveries do not create duplicate rows.
@@ -276,7 +280,7 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
 
 ```
 .
-├── index.html                 # HTML entry, fonts, hidden Netlify newsletter form
+├── index.html                 # HTML entry, fonts, React SPA mount point
 ├── .env.example               # Documented client and server variables
 ├── .pages.yml                 # Pages CMS collections and media config
 ├── design.md                  # "Emerald & Gold" design system
@@ -293,7 +297,8 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
 ├── netlify/
 │   ├── functions/
 │   │   ├── paystack-verify.ts
-│   │   └── paystack-webhook.ts
+│   │   ├── paystack-webhook.ts
+│   │   └── subscribe.ts       # Google Forms proxy / newsletter fallback
 │   └── lib/
 │       ├── clerk.ts           # Clerk token verification
 │       ├── donations.ts       # Idempotent Neon upsert
@@ -301,6 +306,7 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
 │       └── paystack.ts        # Paystack verify API
 ├── public/
 │   ├── media/                 # Pages CMS uploads
+│   ├── __forms.html           # Static Netlify Forms skeleton (newsletter fallback)
 │   ├── 404bg.png
 │   └── facebook.svg
 └── src/

@@ -1,9 +1,9 @@
 /**
  * Newsletter subscription form with two submission backends.
- * - If `VITE_GOOGLE_FORM_ID` and `VITE_GOOGLE_FORM_EMAIL_ENTRY` are set, posts to
- *   Google Forms with `mode: 'no-cors'` (response is opaque, so success is optimistic).
- * - Otherwise falls back to Netlify Forms by POSTing `form-name=newsletter` to `/`
- *   (paired with the hidden form in `index.html`).
+ * - Primary: POST `/api/subscribe`, which submits to the configured Google Form
+ *   server-side so the confirmation/rejection can be verified.
+ * - Fallback: POST the hidden form to `/__forms.html` (Netlify Forms) when Google
+ *   is not configured, times out, or rejects the submission.
  * - Includes a honeypot field (`company`) to deter bots; `variant` adjusts styling
  *   for default and footer contexts.
  */
@@ -16,15 +16,49 @@ interface SubscribeFormProps {
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
-const FORM_ID = import.meta.env.VITE_GOOGLE_FORM_ID
-const EMAIL_ENTRY = import.meta.env.VITE_GOOGLE_FORM_EMAIL_ENTRY
+const FORM_ID = import.meta.env.VITE_GOOGLE_FORM_ID?.trim()
+const EMAIL_ENTRY = import.meta.env.VITE_GOOGLE_FORM_EMAIL_ENTRY?.trim()
+const GOOGLE_CONFIGURED = Boolean(FORM_ID && EMAIL_ENTRY)
+const NETLIFY_FORMS_URL = '/__forms.html'
+const GOOGLE_TIMEOUT_MS = 10000
 
-const FORM_RESPONSE_URL = FORM_ID
-  ? `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`
-  : ''
+/** Submits through the Google Forms proxy; throws if Google rejects it. */
+async function postToGoogle(email: string, honeypot: string): Promise<void> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), GOOGLE_TIMEOUT_MS)
+  try {
+    const response = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        formId: FORM_ID,
+        entry: EMAIL_ENTRY,
+        company: honeypot,
+      }),
+      signal: controller.signal,
+    })
+    if (!response.ok) throw new Error('Google Form submission failed')
+    const payload = (await response.json().catch(() => null)) as { ok?: boolean } | null
+    if (payload?.ok !== true) throw new Error('Google Form submission failed')
+  } finally {
+    clearTimeout(timeout)
+  }
+}
 
-function entryKey(value: string): string {
-  return value.startsWith('entry.') ? value : `entry.${value}`
+/** Submits to the static Netlify Forms skeleton; throws if it is not accepted. */
+async function postToNetlify(email: string, honeypot: string): Promise<void> {
+  const body = new URLSearchParams({
+    'form-name': 'newsletter',
+    email,
+    'bot-field': honeypot,
+  })
+  const response = await fetch(NETLIFY_FORMS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  })
+  if (!response.ok) throw new Error('Netlify Forms submission failed')
 }
 
 export default function SubscribeForm({ variant = 'default' }: SubscribeFormProps) {
@@ -37,29 +71,15 @@ export default function SubscribeForm({ variant = 'default' }: SubscribeFormProp
     if (!email || trap) return
     setStatus('sending')
     try {
-      if (FORM_RESPONSE_URL && EMAIL_ENTRY) {
-        // Google Forms only allows a CORS-opaque response, so we cannot read
-        // success/error from the network. The UI is optimistic on completion.
-        await fetch(FORM_RESPONSE_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            [entryKey(EMAIL_ENTRY)]: email,
-          }).toString(),
-        })
+      if (GOOGLE_CONFIGURED) {
+        try {
+          await postToGoogle(email, trap)
+        } catch {
+          // Google is the primary backend; use Netlify Forms if it fails.
+          await postToNetlify(email, trap)
+        }
       } else {
-        const body = new URLSearchParams({
-          'form-name': 'newsletter',
-          email,
-          'bot-field': trap,
-        })
-        const response = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString(),
-        })
-        if (!response.ok) throw new Error('Subscription failed')
+        await postToNetlify(email, trap)
       }
       setStatus('success')
       setEmail('')
