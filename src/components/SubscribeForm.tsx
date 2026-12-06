@@ -74,13 +74,16 @@ export default function SubscribeForm({ variant = 'default' }: SubscribeFormProp
       if (GOOGLE_CONFIGURED) {
         try {
           await postToGoogle(email, trap)
+          console.info('Newsletter submitted via Google Forms.')
         } catch (error) {
           // Google is the primary backend; use Netlify Forms if it fails.
           console.warn('Google newsletter submission failed; falling back to Netlify Forms.', error)
           await postToNetlify(email, trap)
+          console.info('Newsletter submitted via Netlify Forms fallback.')
         }
       } else {
         await postToNetlify(email, trap)
+        console.info('Newsletter submitted via Netlify Forms (Google Forms not configured).')
       }
       setStatus('success')
       setEmail('')
