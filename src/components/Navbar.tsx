@@ -78,39 +78,57 @@ export default function Navbar() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
           >
-            <span className="material-symbols-outlined">
+            <span
+              className={`material-symbols-outlined transition-transform duration-300 motion-reduce:transition-none ${
+                menuOpen ? "rotate-90" : "rotate-0"
+              }`}
+            >
               {menuOpen ? "close" : "menu"}
             </span>
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="border-t border-outline-variant/70 bg-surface/95 px-gutter pb-md pt-sm backdrop-blur-xl md:hidden">
-          <div className="mx-auto flex max-w-container-max flex-col gap-xs">
-            {mobileLinks.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  "flex items-center justify-between rounded-xl px-4 py-3 font-body-md text-body-md transition-colors " +
-                  (isActive
-                    ? "bg-primary-fixed/60 font-semibold text-primary"
-                    : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary")
-                }
-              >
-                {label}
-                <span className="material-symbols-outlined text-[18px] opacity-50">
-                  arrow_forward
-                </span>
-              </NavLink>
-            ))}
+      <div
+        id="mobile-menu"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        className={`grid overflow-hidden bg-surface/95 backdrop-blur-xl transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none md:hidden ${
+          menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="border-t border-outline-variant/70 px-gutter pb-md pt-sm">
+            <div
+              className={`mx-auto flex max-w-container-max flex-col gap-xs transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                menuOpen ? "translate-y-0" : "-translate-y-2"
+              }`}
+            >
+              {mobileLinks.map(({ label, to }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === "/"}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    "flex items-center justify-between rounded-xl px-4 py-3 font-body-md text-body-md transition-colors " +
+                    (isActive
+                      ? "bg-primary-fixed/60 font-semibold text-primary"
+                      : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary")
+                  }
+                >
+                  {label}
+                  <span className="material-symbols-outlined text-[18px] opacity-50">
+                    arrow_forward
+                  </span>
+                </NavLink>
+              ))}
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </nav>
   );
 }
