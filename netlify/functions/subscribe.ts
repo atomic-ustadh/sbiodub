@@ -60,7 +60,7 @@ export default async function handler(req: Request): Promise<Response> {
   const url = `https://docs.google.com/forms/d/e/${encodeURIComponent(formId)}/formResponse`
   const payload = new URLSearchParams({ [`entry.${entryMatch[1]}`]: email })
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 8000)
+  const timeout = setTimeout(() => controller.abort(), 5000)
 
   try {
     const response = await fetch(url, {

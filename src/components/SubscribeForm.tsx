@@ -20,7 +20,7 @@ const FORM_ID = import.meta.env.VITE_GOOGLE_FORM_ID?.trim()
 const EMAIL_ENTRY = import.meta.env.VITE_GOOGLE_FORM_EMAIL_ENTRY?.trim()
 const GOOGLE_CONFIGURED = Boolean(FORM_ID && EMAIL_ENTRY)
 const NETLIFY_FORMS_URL = '/__forms.html'
-const GOOGLE_TIMEOUT_MS = 10000
+const GOOGLE_TIMEOUT_MS = 12000
 
 /** Submits through the Google Forms proxy; throws if Google rejects it. */
 async function postToGoogle(email: string, honeypot: string): Promise<void> {
@@ -74,8 +74,9 @@ export default function SubscribeForm({ variant = 'default' }: SubscribeFormProp
       if (GOOGLE_CONFIGURED) {
         try {
           await postToGoogle(email, trap)
-        } catch {
+        } catch (error) {
           // Google is the primary backend; use Netlify Forms if it fails.
+          console.warn('Google newsletter submission failed; falling back to Netlify Forms.', error)
           await postToNetlify(email, trap)
         }
       } else {
