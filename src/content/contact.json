@@ -51,9 +51,11 @@
     "enquiryOptions": [
       "Partnership",
       "Sponsorship",
-      "General enquiry"
+      "General enquiry",
+      "Complaints",
+      "Donation Confirmation"
     ],
-    "messagePlaceholder": "Tell us how you would like to partner with or sponsor LCA.",
+    "messagePlaceholder": "Tell us what's on your mind, we are here for you.",
     "submitLabel": "Send Message"
   }
 }
