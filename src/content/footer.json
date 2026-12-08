@@ -2,54 +2,78 @@
   "contact": {
     "heading": "Contact Us",
     "address": "Banex Plaza, 2nd Floor, Suite 5, 123 Main Street, Abuja, Nigeria.",
-    "phoneNumbers": "09065750161, 08105185369, 09041520412",
-    "email": "info@leadershipcourseabuja.org"
+    "phoneNumbers": "0809 381 5629",
+    "email": "leadershipcourseabj@gmail.com"
   },
   "socials": [
     {
       "platform": "facebook",
       "label": "Facebook",
-      "href": "https://facebook.com"
+      "href": "https://facebook.com/lcabuja"
     },
     {
       "platform": "instagram",
       "label": "Instagram",
-      "href": "https://instagram.com"
+      "href": "https://instagram.com/lcabuja"
     },
     {
       "platform": "twitter",
       "label": "Twitter",
-      "href": "https://twitter.com"
+      "href": "https://twitter.com/lcabuja"
     },
     {
       "platform": "whatsapp",
       "label": "WhatsApp",
-      "href": "https://whatsapp.com"
+      "href": "https://api.whatsapp.com/send/?phone=2348093815629&text=Assalamu+Alaikum+LCA+Abuja"
     }
   ],
   "linkGroups": [
     {
       "heading": "Quick Links",
       "links": [
-        { "label": "Home", "to": "/" },
-        { "label": "Events", "to": "/events" },
-        { "label": "Volunteer", "to": "/get-involved/volunteer" },
-        { "label": "Resources", "to": "/resources" },
-        { "label": "Contact", "to": "/contact" }
+        {
+          "label": "Home",
+          "to": "/"
+        },
+        {
+          "label": "Events",
+          "to": "/events"
+        },
+        {
+          "label": "Volunteer",
+          "to": "/get-involved/volunteer"
+        },
+        {
+          "label": "Resources",
+          "to": "/resources"
+        },
+        {
+          "label": "Contact",
+          "to": "/contact"
+        }
       ]
     },
     {
       "heading": "Legal",
       "links": [
-        { "label": "Privacy Policy", "to": "/privacy" },
-        { "label": "Terms of Service", "to": "/terms" },
-        { "label": "Donate", "to": "/donate" }
+        {
+          "label": "Privacy Policy",
+          "to": "/privacy"
+        },
+        {
+          "label": "Terms of Service",
+          "to": "/terms"
+        },
+        {
+          "label": "Donate",
+          "to": "/donate"
+        }
       ]
     }
   ],
   "newsletter": {
     "heading": "Stay Updated",
-    "description": "Subscribe to our newsletter for the latest updates."
+    "description": "Subscribe to our newsletter for the latest updates. Just once a month In Shaa Allah"
   },
   "copyright": "Leadership Course Abuja"
 }
