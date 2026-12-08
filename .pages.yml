@@ -697,3 +697,101 @@ content:
             label: Submit button label
             type: string
             required: true
+
+  - name: footer
+    label: Footer
+    type: file
+    path: src/content/footer.json
+    format: json
+    fields:
+      - name: contact
+        label: Contact
+        type: object
+        required: true
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+          - name: address
+            label: Address
+            type: text
+            required: true
+          - name: phoneNumbers
+            label: Phone numbers
+            type: string
+            required: true
+            description: Displayed as-is, e.g. "09065750161, 08105185369".
+          - name: email
+            label: Email address
+            type: string
+            required: true
+            description: Used for the mail icon link.
+      - name: socials
+        label: Social links
+        type: object
+        list: true
+        required: true
+        fields:
+          - name: platform
+            label: Platform
+            type: select
+            required: true
+            options:
+              values:
+                - facebook
+                - instagram
+                - twitter
+                - whatsapp
+            description: Selects the code-owned icon; do not add unsupported values.
+          - name: label
+            label: Accessible label
+            type: string
+            required: true
+          - name: href
+            label: URL
+            type: string
+            required: true
+      - name: linkGroups
+        label: Link groups
+        type: object
+        list: true
+        required: true
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+          - name: links
+            label: Links
+            type: object
+            list: true
+            required: true
+            fields:
+              - name: label
+                label: Label
+                type: string
+                required: true
+              - name: to
+                label: Destination
+                type: string
+                required: true
+                description: Internal path (e.g. /events) or full URL (https://...).
+      - name: newsletter
+        label: Newsletter
+        type: object
+        required: true
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+          - name: description
+            label: Description
+            type: text
+            required: true
+      - name: copyright
+        label: Copyright name
+        type: string
+        required: true
+        description: The year and "All rights reserved" are appended automatically.

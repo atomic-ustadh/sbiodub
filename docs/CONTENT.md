@@ -30,6 +30,7 @@ product setup and environment variables, see [`../README.md`](../README.md).
 | `about.json` | `src/lib/content.ts` → `aboutPage` | `about` |
 | `donate.json` | `src/lib/content.ts` → `donationPage` | `Donate`, payment metadata |
 | `contact.json` | direct import in `Contact.tsx` | `Contact` |
+| `footer.json` | `src/lib/content.ts` → `footerPage` | `Footer` (all pages) |
 | `get-involved-intro.json` | `src/lib/involvement.ts` → `involvementIntro` | `GetInvolved` |
 | `get-involved/*.json` | `src/lib/involvement.ts` → `involvementItems` | `GetInvolved`, `InvolvementDetail`, generated routes |
 
@@ -252,6 +253,35 @@ lines[] }`, `emailHeading`, `emailContacts[] { label, email }`, and
   is no runtime validation for this file.
 - The enquiry form is UI-only (`preventDefault`); it does not send email or post
   to a backend.
+
+### Footer (`src/content/footer.json`)
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `contact.heading` | string | yes | non-empty |
+| `contact.address` | text | yes | non-empty |
+| `contact.phoneNumbers` | string | yes | displayed as-is |
+| `contact.email` | string | yes | used for the mail icon `mailto:` link |
+| `socials[]` | object list | yes, non-empty | one entry per social icon |
+| `socials[].platform` | enum | yes | `facebook`, `instagram`, `twitter`, `whatsapp` |
+| `socials[].label` | string | yes | accessible label (`aria-label`) |
+| `socials[].href` | string | yes | external URL |
+| `linkGroups[]` | object list | yes, non-empty | footer link columns |
+| `linkGroups[].heading` | string | yes | column heading |
+| `linkGroups[].links[]` | object list | yes, non-empty | links in the column |
+| `linkGroups[].links[].label` | string | yes | link text |
+| `linkGroups[].links[].to` | string | yes | internal path (e.g. `/events`) or absolute `https://` URL |
+| `newsletter.heading` | string | yes | non-empty |
+| `newsletter.description` | text | yes | non-empty |
+| `copyright` | string | yes | owner name; year and "All rights reserved" are appended in code |
+
+- **Icons are code-owned:** `Footer.tsx` maps each `platform` to an imported SVG.
+  The loader rejects unsupported platforms, so adding a new social network also
+  requires updating `src/assets/` and the `SOCIAL_ICONS` map.
+- **Link destinations:** internal paths render with React Router `<Link>`;
+  `https://` URLs render as external anchors and `mailto:` as email links.
+- The layout expects two link groups (contact + 2 columns + newsletter); adding
+  more groups wraps onto additional grid rows.
 
 ### Get Involved intro (`src/content/get-involved-intro.json`)
 

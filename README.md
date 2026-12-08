@@ -29,9 +29,9 @@ Paystack payments.
 - **Resources** — CMS articles, guides and videos with category filters, a
   featured item, and resource detail pages.
 - **Content management** — resources, events, testimonials, leadership, FAQ, legal
-  pages, Donate and About content live in `src/content/` and are edited through
-  [Pages CMS](https://pagescms.org) via `.pages.yml`. Saving commits to GitHub and
-  triggers a Netlify rebuild.
+  pages, Donate, About and footer content live in `src/content/` and are edited
+  through [Pages CMS](https://pagescms.org) via `.pages.yml`. Saving commits to
+  GitHub and triggers a Netlify rebuild.
 - **Newsletter** — `SubscribeForm` submits to Google Forms through
   `/api/subscribe` when configured, and falls back to Netlify Forms via the
   static `public/__forms.html` skeleton.
@@ -256,8 +256,8 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
 1. Sign in at [app.pagescms.org](https://app.pagescms.org) with GitHub.
 2. Install the Pages CMS GitHub App on the account that owns this repository.
 3. Open the repository and select the branch you want to edit.
-4. Edit resources, events, testimonials, leadership, FAQ, legal pages, Donate or
-   About content and save. Pages CMS commits the JSON change to GitHub.
+4. Edit resources, events, testimonials, leadership, FAQ, legal pages, Donate,
+   About or Footer content and save. Pages CMS commits the JSON change to GitHub.
 5. Netlify rebuilds and deploys the updated site.
 
 ### Content rules
@@ -272,6 +272,8 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
 - Get Involved `slug` values are code-coupled: keep them as `give`, `volunteer`,
   `partner`, or `take-a-stall` so buttons and detail routes keep working.
 - Legal page `slug` values are code-coupled: keep them as `privacy` or `terms`.
+- Footer social `platform` values are code-coupled: keep them as `facebook`,
+  `instagram`, `twitter`, or `whatsapp` so the correct icon renders.
 - Images use `/media/...` paths under `public/media/`.
 - Content is compiled at build time; edits are visible only after a successful
   deploy. Pull the latest commit before running the app locally.
@@ -339,6 +341,7 @@ schema and code-coupled field list are in [`docs/CONTENT.md`](./docs/CONTENT.md)
     │   ├── about.json
     │   ├── contact.json
     │   ├── donate.json
+    │   ├── footer.json
     │   └── get-involved-intro.json
     ├── lib/
     │   ├── content.ts         # Content loader, types and validation

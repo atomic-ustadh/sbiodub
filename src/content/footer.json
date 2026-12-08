@@ -1,0 +1,55 @@
+{
+  "contact": {
+    "heading": "Contact Us",
+    "address": "Banex Plaza, 2nd Floor, Suite 5, 123 Main Street, Abuja, Nigeria.",
+    "phoneNumbers": "09065750161, 08105185369, 09041520412",
+    "email": "info@leadershipcourseabuja.org"
+  },
+  "socials": [
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "href": "https://facebook.com"
+    },
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "href": "https://instagram.com"
+    },
+    {
+      "platform": "twitter",
+      "label": "Twitter",
+      "href": "https://twitter.com"
+    },
+    {
+      "platform": "whatsapp",
+      "label": "WhatsApp",
+      "href": "https://whatsapp.com"
+    }
+  ],
+  "linkGroups": [
+    {
+      "heading": "Quick Links",
+      "links": [
+        { "label": "Home", "to": "/" },
+        { "label": "Events", "to": "/events" },
+        { "label": "Volunteer", "to": "/get-involved/volunteer" },
+        { "label": "Resources", "to": "/resources" },
+        { "label": "Contact", "to": "/contact" }
+      ]
+    },
+    {
+      "heading": "Legal",
+      "links": [
+        { "label": "Privacy Policy", "to": "/privacy" },
+        { "label": "Terms of Service", "to": "/terms" },
+        { "label": "Donate", "to": "/donate" }
+      ]
+    }
+  ],
+  "newsletter": {
+    "heading": "Stay Updated",
+    "description": "Subscribe to our newsletter for the latest updates."
+  },
+  "copyright": "Leadership Course Abuja"
+}

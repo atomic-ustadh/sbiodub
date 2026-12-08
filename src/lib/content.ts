@@ -13,6 +13,7 @@
  */
 import aboutData from "../content/about.json"
 import donateData from "../content/donate.json"
+import footerData from "../content/footer.json"
 
 /** Resource/article content type shown in listings and detail pages. */
 export type PostType = "Guide" | "Article" | "Video"
@@ -132,6 +133,45 @@ export interface AboutPageContent {
   pillars: AboutPillar[]
 }
 
+/** Supported social platforms in the footer; each maps to a code-owned icon. */
+export type SocialPlatform = "facebook" | "instagram" | "twitter" | "whatsapp"
+
+/** Footer social link (icon selected from `platform`). */
+export interface FooterSocialLink {
+  platform: SocialPlatform
+  label: string
+  href: string
+}
+
+/** Footer navigation link; `to` is an internal path or absolute URL. */
+export interface FooterLink {
+  label: string
+  to: string
+}
+
+/** Footer link column with a heading. */
+export interface FooterLinkGroup {
+  heading: string
+  links: FooterLink[]
+}
+
+/** Footer CMS content (contact details, socials, link groups, newsletter). */
+export interface FooterContent {
+  contact: {
+    heading: string
+    address: string
+    phoneNumbers: string
+    email: string
+  }
+  socials: FooterSocialLink[]
+  linkGroups: FooterLinkGroup[]
+  newsletter: {
+    heading: string
+    description: string
+  }
+  copyright: string
+}
+
 /** Event categories used for validation and UI filtering/styling. */
 export type EventCategory = "Educational" | "Social" | "Sports" | "Spiritual"
 
@@ -165,6 +205,13 @@ const EVENT_CATEGORIES: EventCategory[] = [
   "Social",
   "Sports",
   "Spiritual",
+]
+
+const SOCIAL_PLATFORMS: SocialPlatform[] = [
+  "facebook",
+  "instagram",
+  "twitter",
+  "whatsapp",
 ]
 
 type RawRecord = Record<string, unknown>
@@ -340,6 +387,19 @@ function requireArray(
   return value
 }
 
+/** Requires a plain object field. */
+function requireRecord(
+  record: RawRecord,
+  key: string,
+  context: string,
+): RawRecord {
+  const value = record[key]
+  if (!isRecord(value)) {
+    throw new Error(`${context}: "${key}" must be an object`)
+  }
+  return value
+}
+
 function toDonationKind(value: unknown, context: string): DonationKind {
   if (value !== "donation" && value !== "payment") {
     throw new Error(`${context}: "kind" must be "donation" or "payment"`)
@@ -444,6 +504,74 @@ function toAboutPage(value: unknown): AboutPageContent {
   }
 }
 
+function toFooterSocialLink(
+  value: unknown,
+  context: string,
+): FooterSocialLink {
+  if (!isRecord(value)) {
+    throw new Error(`${context}: expected a JSON object`)
+  }
+  return {
+    platform: requireEnum(value, "platform", SOCIAL_PLATFORMS, context),
+    label: requireString(value, "label", context),
+    href: requireString(value, "href", context),
+  }
+}
+
+function toFooterLink(value: unknown, context: string): FooterLink {
+  if (!isRecord(value)) {
+    throw new Error(`${context}: expected a JSON object`)
+  }
+  return {
+    label: requireString(value, "label", context),
+    to: requireString(value, "to", context),
+  }
+}
+
+function toFooterLinkGroup(value: unknown, context: string): FooterLinkGroup {
+  if (!isRecord(value)) {
+    throw new Error(`${context}: expected a JSON object`)
+  }
+  return {
+    heading: requireString(value, "heading", context),
+    links: requireArray(value, "links", context).map((item, index) =>
+      toFooterLink(item, `${context}: links[${index}]`),
+    ),
+  }
+}
+
+function toFooterPage(value: unknown): FooterContent {
+  const context = "src/content/footer.json"
+  if (!isRecord(value)) {
+    throw new Error(`${context}: expected a JSON object`)
+  }
+  const contact = requireRecord(value, "contact", context)
+  const newsletter = requireRecord(value, "newsletter", context)
+  return {
+    contact: {
+      heading: requireString(contact, "heading", `${context}: contact`),
+      address: requireString(contact, "address", `${context}: contact`),
+      phoneNumbers: requireString(contact, "phoneNumbers", `${context}: contact`),
+      email: requireString(contact, "email", `${context}: contact`),
+    },
+    socials: requireArray(value, "socials", context).map((item, index) =>
+      toFooterSocialLink(item, `${context}: socials[${index}]`),
+    ),
+    linkGroups: requireArray(value, "linkGroups", context).map((item, index) =>
+      toFooterLinkGroup(item, `${context}: linkGroups[${index}]`),
+    ),
+    newsletter: {
+      heading: requireString(newsletter, "heading", `${context}: newsletter`),
+      description: requireString(
+        newsletter,
+        "description",
+        `${context}: newsletter`,
+      ),
+    },
+    copyright: requireString(value, "copyright", context),
+  }
+}
+
 function toEvent(filePath: string, value: unknown): CommunityEvent {
   const context = `src/content/events/${slugFromPath(filePath)}.json`
   if (!isRecord(value)) {
@@ -534,6 +662,9 @@ export const donationPage = toDonationPage(donateData)
 
 /** About page content (single-file CMS source). */
 export const aboutPage = toAboutPage(aboutData)
+
+/** Footer content (single-file CMS source). */
+export const footerPage = toFooterPage(footerData)
 
 /** Looks up a resource by filename-derived slug. */
 export function getPostBySlug(slug: string): Post | undefined {
