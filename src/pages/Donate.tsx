@@ -184,6 +184,7 @@ export default function Donate() {
 
       <div className="mx-auto grid max-w-container-max gap-xl px-gutter lg:grid-cols-3">
         <div className="space-y-lg lg:col-span-2">
+          {/* Paystack Online donation form 
           <div className="card p-md md:p-lg">
             <h2 className="mb-md font-headline-sm text-headline-sm text-primary">
               Donate online
@@ -346,6 +347,7 @@ export default function Donate() {
               saved to your history; otherwise Paystack emails your receipt.
             </p>
           </div>
+          */}
 
           <div className="card p-md md:p-lg">
             <h2 className="mb-md font-headline-sm text-headline-sm text-primary">
