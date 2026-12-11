@@ -5,7 +5,7 @@
  * - Uses `useAuth()` to route the user icon to `/profile` (signed in) or `/login`.
  * - Hidden in print; active route styling handled via `NavLink`.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -23,9 +23,26 @@ const mobileLinks = [...links, { label: "Donate", to: "/donate" }];
 export default function Navbar() {
   const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [menuOpen]);
 
   return (
-    <nav className="fixed top-0 z-50 w-full border-b border-outline-variant/70 bg-surface/85 backdrop-blur-xl print:hidden">
+    <nav
+      ref={navRef}
+      className="fixed top-0 z-50 w-full border-b border-outline-variant/70 bg-surface/85 backdrop-blur-xl print:hidden"
+    >
       <div className="mx-auto flex min-h-18 max-w-container-max items-center justify-between gap-md px-gutter">
         <Link
           to="/"
